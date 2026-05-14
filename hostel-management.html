@@ -1,0 +1,3930 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel Management System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --bg2: #0f1628;
+      --bg3: #151d35;
+      --card: #111827;
+      --border: rgba(99, 179, 237, 0.15);
+      --accent: #63b3ed;
+      --accent2: #f6ad55;
+      --accent3: #68d391;
+      --accent4: #fc8181;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --text3: #64748b;
+      --glow: rgba(99, 179, 237, 0.25);
+      --shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated BG */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 20%, rgba(99, 179, 237, 0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(246, 173, 85, 0.04) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 60% at 60% 10%, rgba(104, 211, 145, 0.03) 0%, transparent 50%);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: linear-gradient(rgba(99, 179, 237, 1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 179, 237, 1) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ===== PAGES ===== */
+    .page {
+      display: none;
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    /* ===== LANDING PAGE ===== */
+    #page-landing {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+      gap: 60px;
+    }
+
+    .landing-hero {
+      max-width: 700px;
+    }
+
+    .landing-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(52px, 8vw, 90px);
+      font-weight: 700;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 50%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .landing-tagline {
+      font-size: 15px;
+      color: var(--text2);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .landing-desc {
+      font-size: 17px;
+      color: var(--text2);
+      line-height: 1.7;
+      max-width: 500px;
+      margin: 0 auto 48px;
+    }
+
+    .landing-cards {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 700px;
+    }
+
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 48px;
+      width: 300px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 0%, rgba(99, 179, 237, 0.05) 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .login-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 60px var(--glow);
+    }
+
+    .login-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--text3);
+      line-height: 1.6;
+    }
+
+    .card-btn {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 10px 28px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+
+    .card-btn.student {
+      background: rgba(99, 179, 237, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+    }
+
+    .card-btn.admin {
+      background: rgba(246, 173, 85, 0.15);
+      color: var(--accent2);
+      border: 1px solid rgba(246, 173, 85, 0.3);
+    }
+
+    .login-card:hover .card-btn.student {
+      background: var(--accent);
+      color: #0a0e1a;
+    }
+
+    .login-card:hover .card-btn.admin {
+      background: var(--accent2);
+      color: #0a0e1a;
+    }
+
+    /* ===== AUTH PAGES ===== */
+    #page-student-login,
+    #page-admin-login {
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .auth-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.5s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .auth-icon {
+      font-size: 52px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .auth-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .auth-sub {
+      font-size: 14px;
+      color: var(--text3);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-family: 'Outfit', sans-serif;
+      color: var(--text);
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.12);
+    }
+
+    .form-select {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-family: 'Outfit', sans-serif;
+      color: var(--text);
+      outline: none;
+      transition: all 0.3s;
+      cursor: pointer;
+      appearance: none;
+    }
+
+    .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.12);
+    }
+
+    .form-select option {
+      background: var(--bg2);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-student {
+      background: linear-gradient(135deg, var(--accent), #4299e1);
+      color: #0a0e1a;
+    }
+
+    .btn-student:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(99, 179, 237, 0.4);
+    }
+
+    .btn-admin {
+      background: linear-gradient(135deg, var(--accent2), #ed8936);
+      color: #0a0e1a;
+    }
+
+    .btn-admin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(246, 173, 85, 0.4);
+    }
+
+    .auth-back {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text3);
+    }
+
+    .auth-back a {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .auth-back a:hover {
+      text-decoration: underline;
+    }
+
+    .demo-hint {
+      background: rgba(99, 179, 237, 0.08);
+      border: 1px solid rgba(99, 179, 237, 0.15);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .demo-hint strong {
+      color: var(--accent);
+    }
+
+    /* ===== STUDENT DASHBOARD ===== */
+    #page-student-dash {
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== TOP NAV ===== */
+    .topnav {
+      background: rgba(10, 14, 26, 0.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      padding: 0 32px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-badge {
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .badge-student {
+      background: rgba(99, 179, 237, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+    }
+
+    .badge-admin {
+      background: rgba(246, 173, 85, 0.15);
+      color: var(--accent2);
+      border: 1px solid rgba(246, 173, 85, 0.3);
+    }
+
+    .nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: #0a0e1a;
+      cursor: pointer;
+    }
+
+    .btn-logout {
+      padding: 8px 18px;
+      background: rgba(252, 129, 129, 0.1);
+      border: 1px solid rgba(252, 129, 129, 0.3);
+      border-radius: 8px;
+      color: var(--accent4);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-logout:hover {
+      background: rgba(252, 129, 129, 0.2);
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 70px);
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 16px 24px 8px;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+      font-size: 14px;
+      color: var(--text2);
+      font-weight: 500;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(99, 179, 237, 0.06);
+      color: var(--text);
+    }
+
+    .sidebar-item.active {
+      background: rgba(99, 179, 237, 0.1);
+      border-left-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sidebar-icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      overflow-y: auto;
+    }
+
+    /* ===== DASHBOARD SECTIONS ===== */
+    .section {
+      display: none;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      color: var(--text3);
+      margin-bottom: 32px;
+    }
+
+    /* STAT CARDS */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--sc-color);
+      opacity: 0.08;
+      transform: translate(20px, -20px);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat-change {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 6px;
+    }
+
+    /* DATA TABLES */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+
+    .table-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-family: 'Outfit', sans-serif;
+      color: var(--text);
+      outline: none;
+      width: 220px;
+      transition: all 0.3s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: rgba(99, 179, 237, 0.05);
+    }
+
+    th {
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--text2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(99, 179, 237, 0.03);
+      color: var(--text);
+    }
+
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .s-occupied {
+      background: rgba(104, 211, 145, 0.15);
+      color: var(--accent3);
+    }
+
+    .s-vacant {
+      background: rgba(252, 129, 129, 0.15);
+      color: var(--accent4);
+    }
+
+    .s-maintenance {
+      background: rgba(246, 173, 85, 0.15);
+      color: var(--accent2);
+    }
+
+    /* ACTION BUTTONS */
+    .btn-sm {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .btn-edit {
+      background: rgba(99, 179, 237, 0.15);
+      color: var(--accent);
+    }
+
+    .btn-edit:hover {
+      background: var(--accent);
+      color: #0a0e1a;
+    }
+
+    .btn-delete {
+      background: rgba(252, 129, 129, 0.15);
+      color: var(--accent4);
+    }
+
+    .btn-delete:hover {
+      background: var(--accent4);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: rgba(104, 211, 145, 0.15);
+      color: var(--accent3);
+    }
+
+    .btn-green:hover {
+      background: var(--accent3);
+      color: #0a0e1a;
+    }
+
+    .btn-orange {
+      background: rgba(246, 173, 85, 0.15);
+      color: var(--accent2);
+    }
+
+    .btn-orange:hover {
+      background: var(--accent2);
+      color: #0a0e1a;
+    }
+
+    /* BUILDING GRID */
+    .building-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .building-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .building-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .bcard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .bcard-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .bcard-icon {
+      font-size: 36px;
+    }
+
+    .bcard-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .bstat {
+      text-align: center;
+    }
+
+    .bstat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .bstat-label {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+
+    .progress-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50px;
+      height: 6px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      transition: width 0.8s ease;
+    }
+
+    /* FLOOR GRID */
+    .floor-view {
+      margin-top: 24px;
+    }
+
+    .floor-row {
+      margin-bottom: 20px;
+    }
+
+    .floor-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 10px;
+    }
+
+    .rooms-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .room-cell {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      position: relative;
+    }
+
+    .room-cell:hover {
+      transform: scale(1.1);
+      z-index: 2;
+    }
+
+    .room-cell.occupied {
+      background: rgba(104, 211, 145, 0.15);
+      color: var(--accent3);
+      border-color: rgba(104, 211, 145, 0.3);
+    }
+
+    .room-cell.vacant {
+      background: rgba(99, 179, 237, 0.1);
+      color: var(--accent);
+      border-color: rgba(99, 179, 237, 0.2);
+    }
+
+    .room-cell.maintenance {
+      background: rgba(246, 173, 85, 0.1);
+      color: var(--accent2);
+      border-color: rgba(246, 173, 85, 0.2);
+    }
+
+    .room-num {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .room-type {
+      font-size: 9px;
+      opacity: 0.7;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: fadeUp 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text3);
+      margin-bottom: 28px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text2);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: rgba(252, 129, 129, 0.2);
+      color: var(--accent4);
+    }
+
+    .modal {
+      position: relative;
+    }
+
+    /* FORM ROW */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* REPORT SECTION */
+    .report-controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .report-controls .form-group {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .btn-report {
+      padding: 14px 28px;
+      background: linear-gradient(135deg, var(--accent), #4299e1);
+      border: none;
+      border-radius: 12px;
+      color: #0a0e1a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    .btn-report:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(99, 179, 237, 0.4);
+    }
+
+    /* NOTIFICATIONS */
+    .toast {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: var(--bg2);
+      border: 1px solid var(--accent3);
+      border-radius: 12px;
+      padding: 16px 24px;
+      color: var(--text);
+      font-size: 14px;
+      z-index: 9999;
+      transform: translateX(120%);
+      transition: transform 0.4s ease;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.error {
+      border-color: var(--accent4);
+    }
+
+    .toast.warning {
+      border-color: var(--accent2);
+    }
+
+    /* STUDENT ROOM VIEW */
+    .my-room-card {
+      background: linear-gradient(135deg, var(--card) 0%, rgba(99, 179, 237, 0.05) 100%);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .my-room-card::before {
+      content: '🏠';
+      position: absolute;
+      right: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 80px;
+      opacity: 0.07;
+    }
+
+    .room-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 20px;
+    }
+
+    .room-info-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 6px;
+    }
+
+    .room-info-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* CHART AREA */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media(max-width:900px) {
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text2);
+    }
+
+    .mini-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 100px;
+    }
+
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar {
+      width: 100%;
+      background: linear-gradient(to top, var(--accent), rgba(99, 179, 237, 0.5));
+      border-radius: 6px 6px 0 0;
+      min-height: 8px;
+      transition: height 0.8s ease;
+    }
+
+    .bar-label {
+      font-size: 10px;
+      color: var(--text3);
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    canvas.donut {
+      width: 120px !important;
+      height: 120px !important;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg3);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* ===== ANIMATIONS ===== */
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(70px);
+      opacity: 0.15;
+      animation: orbFloat linear infinite;
+    }
+
+    .orb1 {
+      width: 350px;
+      height: 350px;
+      background: var(--accent);
+      top: -100px;
+      left: -100px;
+      animation-duration: 20s;
+    }
+
+    .orb2 {
+      width: 280px;
+      height: 280px;
+      background: #a78bfa;
+      bottom: -80px;
+      right: -80px;
+      animation-duration: 25s;
+      animation-delay: -8s;
+    }
+
+    .orb3 {
+      width: 200px;
+      height: 200px;
+      background: var(--accent2);
+      top: 45%;
+      left: 55%;
+      animation-duration: 30s;
+      animation-delay: -14s;
+    }
+
+    @keyframes orbFloat {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      25% {
+        transform: translate(50px, -40px) scale(1.08);
+      }
+
+      50% {
+        transform: translate(-30px, 60px) scale(0.94);
+      }
+
+      75% {
+        transform: translate(-60px, -25px) scale(1.06);
+      }
+
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+    }
+
+    /* Animated gradient on logo */
+    .landing-logo {
+      background-size: 300% 300% !important;
+      animation: gradientShift 6s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* Particles canvas */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    /* Landing staggered entrance */
+    .landing-hero {
+      animation: heroEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .landing-cards {
+      animation: heroEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+    }
+
+    @keyframes heroEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(60px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Card icon bob */
+    .login-card .card-icon {
+      animation: iconBob 3.5s ease-in-out infinite;
+      display: inline-block !important;
+    }
+
+    .login-card:nth-child(2) .card-icon {
+      animation-delay: -1.8s;
+    }
+
+    @keyframes iconBob {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      40% {
+        transform: translateY(-10px) rotate(-3deg);
+      }
+
+      60% {
+        transform: translateY(-8px) rotate(3deg);
+      }
+    }
+
+    /* Card shimmer sweep */
+    .login-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.05) 50%, transparent 100%);
+      transition: left 0.7s ease;
+    }
+
+    .login-card:hover::after {
+      left: 160%;
+    }
+
+    /* Tagline flicker */
+    .landing-tagline {
+      animation: tagFlicker 7s ease-in-out infinite;
+    }
+
+    @keyframes tagFlicker {
+
+      0%,
+      94%,
+      100% {
+        opacity: 1;
+      }
+
+      96% {
+        opacity: 0.5;
+      }
+
+      97% {
+        opacity: 1;
+      }
+
+      98% {
+        opacity: 0.65;
+      }
+    }
+
+    /* Auth box entrance */
+    .auth-box {
+      animation: authPop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes authPop {
+      from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Auth icon flip-in */
+    .auth-icon {
+      animation: iconFlip 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
+      display: inline-block !important;
+    }
+
+    @keyframes iconFlip {
+      from {
+        transform: rotateY(90deg) scale(0.5);
+        opacity: 0;
+      }
+
+      to {
+        transform: rotateY(0deg) scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Input pulse on focus */
+    .form-input:focus,
+    .form-select:focus {
+      animation: inputRing 0.45s ease;
+    }
+
+    @keyframes inputRing {
+      0% {
+        box-shadow: 0 0 0 0 rgba(99, 179, 237, 0.5);
+      }
+
+      100% {
+        box-shadow: 0 0 0 6px rgba(99, 179, 237, 0);
+      }
+    }
+
+    /* Button ripple */
+    .btn-primary {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.3) 0%, transparent 65%);
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+    }
+
+    .btn-primary:active::after {
+      transform: scale(2.8);
+      opacity: 1;
+      transition: none;
+    }
+
+    /* Topnav slide down */
+    .topnav {
+      animation: navDown 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes navDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Sidebar item stagger */
+    .sidebar-item {
+      animation: sideIn 0.4s ease both;
+    }
+
+    .sidebar-item:nth-child(1) {
+      animation-delay: 0.06s;
+    }
+
+    .sidebar-item:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .sidebar-item:nth-child(3) {
+      animation-delay: 0.18s;
+    }
+
+    .sidebar-item:nth-child(4) {
+      animation-delay: 0.24s;
+    }
+
+    .sidebar-item:nth-child(5) {
+      animation-delay: 0.30s;
+    }
+
+    .sidebar-item:nth-child(6) {
+      animation-delay: 0.36s;
+    }
+
+    .sidebar-item:nth-child(7) {
+      animation-delay: 0.42s;
+    }
+
+    @keyframes sideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Active sidebar dot pulse */
+    .sidebar-item.active {
+      position: relative;
+    }
+
+    .sidebar-item.active::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: dotBlink 2s ease-in-out infinite;
+    }
+
+    @keyframes dotBlink {
+
+      0%,
+      100% {
+        transform: translateY(-50%) scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: translateY(-50%) scale(2);
+        opacity: 0.3;
+      }
+    }
+
+    /* Section entrance */
+    .section.active {
+      animation: secIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes secIn {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Section title underline draw */
+    .section-title {
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      height: 3px;
+      width: 0;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), #a78bfa, transparent);
+      animation: lineDraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+    }
+
+    @keyframes lineDraw {
+      to {
+        width: 100%;
+      }
+    }
+
+    /* Stat cards pop stagger */
+    .stat-card {
+      animation: cardPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .stat-card:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+
+    .stat-card:nth-child(2) {
+      animation-delay: 0.13s;
+    }
+
+    .stat-card:nth-child(3) {
+      animation-delay: 0.21s;
+    }
+
+    .stat-card:nth-child(4) {
+      animation-delay: 0.29s;
+    }
+
+    .stat-card:nth-child(5) {
+      animation-delay: 0.37s;
+    }
+
+    .stat-card:nth-child(6) {
+      animation-delay: 0.45s;
+    }
+
+    @keyframes cardPop {
+      from {
+        opacity: 0;
+        transform: scale(0.8) translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Stat value glow pulse */
+    .stat-value {
+      display: inline-block;
+      animation: valGlow 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes valGlow {
+      from {
+        filter: brightness(1);
+      }
+
+      to {
+        filter: brightness(1.35) drop-shadow(0 0 10px currentColor);
+      }
+    }
+
+    /* Building card rise stagger */
+    .building-card {
+      animation: bldRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .building-card:nth-child(1) {
+      animation-delay: 0.08s;
+    }
+
+    .building-card:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .building-card:nth-child(3) {
+      animation-delay: 0.28s;
+    }
+
+    .building-card:nth-child(4) {
+      animation-delay: 0.38s;
+    }
+
+    @keyframes bldRise {
+      from {
+        opacity: 0;
+        transform: translateY(36px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Progress bar fill */
+    .progress-fill {
+      animation: barGrow 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+      transform-origin: left;
+    }
+
+    @keyframes barGrow {
+      from {
+        transform: scaleX(0);
+        opacity: 0.3;
+      }
+
+      to {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    /* Table row slide-in */
+    tbody tr {
+      animation: rowIn 0.38s ease both;
+    }
+
+    tbody tr:nth-child(1) {
+      animation-delay: 0.04s;
+    }
+
+    tbody tr:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    tbody tr:nth-child(3) {
+      animation-delay: 0.12s;
+    }
+
+    tbody tr:nth-child(4) {
+      animation-delay: 0.16s;
+    }
+
+    tbody tr:nth-child(5) {
+      animation-delay: 0.20s;
+    }
+
+    tbody tr:nth-child(6) {
+      animation-delay: 0.24s;
+    }
+
+    tbody tr:nth-child(7) {
+      animation-delay: 0.28s;
+    }
+
+    tbody tr:nth-child(8) {
+      animation-delay: 0.32s;
+    }
+
+    tbody tr:nth-child(9) {
+      animation-delay: 0.36s;
+    }
+
+    @keyframes rowIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Room cell pop cascade */
+    .room-cell {
+      animation: roomPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes roomPop {
+      from {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Modal open */
+    .modal-overlay.open .modal {
+      animation: modalIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(40px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Admin badge pulse */
+    .badge-admin {
+      animation: badgePulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+
+      0%,
+      100% {
+        box-shadow: none;
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(246, 173, 85, 0.18);
+      }
+    }
+
+    /* Avatar hover spin */
+    .nav-avatar {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+    }
+
+    .nav-avatar:hover {
+      transform: rotate(20deg) scale(1.2);
+      box-shadow: 0 0 20px var(--glow);
+    }
+
+    /* Bar chart hover */
+    .bar-wrap:hover .bar {
+      filter: brightness(1.5) drop-shadow(0 0 10px var(--accent));
+      transition: filter 0.2s;
+    }
+
+    /* Toast bounce */
+    .toast.show {
+      animation: toastIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes toastIn {
+      from {
+        transform: translateX(130%) scale(0.8);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* My room card shimmer */
+    .my-room-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 35%, rgba(99, 179, 237, 0.07) 50%, transparent 65%);
+      animation: shimmerSweep 5s ease-in-out infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0% {
+        transform: translateX(-150%);
+      }
+
+      50% {
+        transform: translateX(150%);
+      }
+
+      100% {
+        transform: translateX(150%);
+      }
+    }
+
+    /* Status badge glow */
+    .s-occupied {
+      animation: greenGlow 3.5s ease-in-out infinite;
+    }
+
+    @keyframes greenGlow {
+
+      0%,
+      100% {
+        box-shadow: none;
+      }
+
+      50% {
+        box-shadow: 0 0 10px rgba(104, 211, 145, 0.45);
+      }
+    }
+
+    /* Grid bg drift */
+    .bg-grid {
+      animation: gridDrift 40s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      from {
+        background-position: 0 0;
+      }
+
+      to {
+        background-position: 60px 60px;
+      }
+    }
+
+    /* Chart card entrance */
+    .chart-card {
+      animation: chartIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+
+    @keyframes chartIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Spinning loader for report generation */
+    .loading-ring {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(99, 179, 237, 0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      .main-layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0 16px;
+        height: 60px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-label {
+        display: none;
+      }
+
+      .sidebar-item {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 10px;
+        padding: 8px 12px;
+        white-space: nowrap;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+      }
+
+      .sidebar-item.active {
+        border-bottom-color: var(--accent);
+        border-left: none;
+      }
+
+      .main-content {
+        padding: 20px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .auth-box {
+        padding: 32px 24px;
+      }
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text3);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 52px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .empty-state p {
+      font-size: 15px;
+    }
+
+    /* ALERT BOX */
+    .alert-info {
+      background: rgba(99, 179, 237, 0.08);
+      border: 1px solid rgba(99, 179, 237, 0.2);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tag-blue {
+      background: rgba(99, 179, 237, 0.15);
+      color: var(--accent);
+    }
+
+    .tag-green {
+      background: rgba(104, 211, 145, 0.15);
+      color: var(--accent3);
+    }
+
+    .tag-orange {
+      background: rgba(246, 173, 85, 0.15);
+      color: var(--accent2);
+    }
+
+    /* PRINT STYLES */
+    @media print {
+
+      .sidebar,
+      .topnav,
+      .btn-report,
+      .btn-sm,
+      .modal-overlay {
+        display: none !important;
+      }
+
+      .main-content {
+        padding: 0;
+      }
+
+      body {
+        background: white;
+        color: black;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+  <canvas id="particles-canvas"></canvas>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast">✓ Done</div>
+
+  <!-- ===== PAGE: LANDING ===== -->
+  <div class="page active" id="page-landing">
+    <div class="landing-hero">
+      <div class="landing-logo">Hostel Management</div>
+      <div class="landing-tagline">Student Accommodation System</div>
+      <div class="landing-desc">A comprehensive platform for managing hostel allocations, student records, and facility
+        administration across multiple buildings.</div>
+    </div>
+    <div class="landing-cards">
+      <div class="login-card" onclick="showPage('page-student-login')">
+        <span class="card-icon">🎓</span>
+        <div class="card-title">Student Portal</div>
+        <div class="card-sub">View your room details, facilities, and hostel information.</div>
+        <span class="card-btn student">Student Login →</span>
+      </div>
+      <div class="login-card" onclick="showPage('page-admin-login')">
+        <span class="card-icon">⚙️</span>
+        <div class="card-title">Admin Panel</div>
+        <div class="card-sub">Manage allocations, students, buildings, and generate reports.</div>
+        <span class="card-btn admin">Admin Login →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: STUDENT LOGIN ===== -->
+  <div class="page" id="page-student-login">
+    <div class="auth-box">
+      <div class="auth-header">
+        <span class="auth-icon">🎓</span>
+        <div class="auth-title">Student Login</div>
+        <div class="auth-sub">Access your hostel portal</div>
+      </div>
+      <div class="demo-hint" id="domain-hint">Only <strong>@srecnandyal.edu.in</strong> emails are allowed.</div>
+
+      <div style="display:flex; justify-content:center; margin-top: 30px; margin-bottom: 20px;">
+        <button class="btn-primary"
+          style="background:white; color:#333; display:flex; align-items:center; justify-content:center; gap:12px; font-size:16px; border:1px solid #ddd; padding:18px;"
+          onclick="signInWithGoogle()">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google Logo"
+            style="width:24px; height:24px;">
+          Sign in with Google
+        </button>
+      </div>
+
+      <button class="btn-primary btn-student" onclick="studentLogin()" style="display:none;"
+        id="legacy-login-btn">Legacy Login (Fallback)</button>
+      <div class="auth-back">← <a onclick="showPage('page-landing')">Back to Home</a></div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: ADMIN LOGIN ===== -->
+  <div class="page" id="page-admin-login">
+    <div class="auth-box">
+      <div class="auth-header">
+        <span class="auth-icon">🔐</span>
+        <div class="auth-title">Admin Login</div>
+        <div class="auth-sub">Restricted access — authorized personnel only</div>
+      </div>
+      <div class="demo-hint" id="admin-domain-hint">Only <strong>@srecnandyal.edu.in</strong> emails are allowed.</div>
+
+      <div style="display:flex; justify-content:center; margin-top: 30px; margin-bottom: 20px;">
+        <button class="btn-primary"
+          style="background:white; color:#333; display:flex; align-items:center; justify-content:center; gap:12px; font-size:16px; border:1px solid #ddd; padding:18px;"
+          onclick="adminSignInWithGoogle()">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google Logo"
+            style="width:24px; height:24px;">
+          Sign in with Google
+        </button>
+      </div>
+
+      <button class="btn-primary btn-admin" onclick="adminLogin()" style="display:none;" id="legacy-admin-login-btn">Legacy Admin Login (Fallback)</button>
+      <div class="auth-back">← <a onclick="showPage('page-landing')">Back to Home</a></div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: STUDENT DASHBOARD ===== -->
+  <div class="page" id="page-student-dash" style="flex-direction:column;">
+    <nav class="topnav">
+      <div class="nav-logo">Hostel Management</div>
+      <div class="nav-user">
+        <span class="nav-badge badge-student">Student</span>
+        <div class="nav-avatar" id="s-avatar">A</div>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </nav>
+    <div class="main-layout">
+      <div class="sidebar">
+        <div class="sidebar-label">Menu</div>
+        <div class="sidebar-item active" onclick="switchSection('stu','s-overview')">
+          <span class="sidebar-icon">🏠</span><span>My Room</span>
+        </div>
+        <div class="sidebar-item" onclick="switchSection('stu','s-hostel')">
+          <span class="sidebar-icon">🏢</span><span>Hostel Info</span>
+        </div>
+        <div class="sidebar-item" onclick="switchSection('stu','s-facilities')">
+          <span class="sidebar-icon">✨</span><span>Facilities</span>
+        </div>
+        <div class="sidebar-item" onclick="switchSection('stu','s-complaints')">
+          <span class="sidebar-icon">📋</span><span>Complaints</span>
+        </div>
+      </div>
+      <div class="main-content">
+        <!-- Student Overview -->
+        <div class="section active" id="s-overview">
+          <div class="section-title" id="stu-welcome">Welcome, Student!</div>
+          <div class="section-sub" id="stu-id-show">Student ID · Institute</div>
+          <div class="my-room-card">
+            <div class="room-info-grid" id="student-room-info">
+              <div class="room-info-item">
+                <div class="room-info-label">Building</div>
+                <div class="room-info-value" id="stu-building">Aryabhatta Block</div>
+              </div>
+              <div class="room-info-item">
+                <div class="room-info-label">Floor</div>
+                <div class="room-info-value" id="stu-floor">3rd Floor</div>
+              </div>
+              <div class="room-info-item">
+                <div class="room-info-label">Room No.</div>
+                <div class="room-info-value" id="stu-room">302</div>
+              </div>
+              <div class="room-info-item">
+                <div class="room-info-label">Room Type</div>
+                <div class="room-info-value" id="stu-type">Double Sharing</div>
+              </div>
+              <div class="room-info-item">
+                <div class="room-info-label">Capacity</div>
+                <div class="room-info-value" id="stu-cap">2 Students</div>
+              </div>
+              <div class="room-info-item">
+                <div class="room-info-label">Occupied</div>
+                <div class="room-info-value" id="stu-occ">2 Students</div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-grid">
+            <div class="chart-card">
+              <div class="chart-title">📊 Building Occupancy</div>
+              <div class="mini-chart" id="occ-chart"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">🏗️ Floor-wise Rooms</div>
+              <div id="floor-legend" style="display:flex;flex-direction:column;gap:10px;padding-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hostel Info -->
+        <div class="section" id="s-hostel">
+          <div class="section-title">Hostel Information</div>
+          <div class="section-sub">View building details and room availability</div>
+          <div class="building-grid" id="stu-building-cards"></div>
+        </div>
+
+        <!-- Facilities -->
+        <div class="section" id="s-facilities">
+          <div class="section-title">Facilities & Amenities</div>
+          <div class="section-sub">Available on each floor</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:16px;">
+            <div class="stat-card" style="--sc-color:#63b3ed">
+              <div class="stat-label">🍽️ Dining Hall</div>
+              <div class="stat-value" style="color:var(--accent);font-size:20px;">Block A, Ground</div>
+              <div class="stat-change">Breakfast 7–9am · Lunch 12–2pm · Dinner 7–9pm</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#68d391">
+              <div class="stat-label">📚 Study Room</div>
+              <div class="stat-value" style="color:var(--accent3);font-size:20px;">All Floors</div>
+              <div class="stat-change">24x7 access · Wi-Fi enabled · 20 seats per floor</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#f6ad55">
+              <div class="stat-label">🏃 Gym & Recreation</div>
+              <div class="stat-value" style="color:var(--accent2);font-size:20px;">Block B, 1F</div>
+              <div class="stat-change">6am–10pm · Equipment · Indoor games</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#a78bfa">
+              <div class="stat-label">🛁 Common Bathrooms</div>
+              <div class="stat-value" style="color:#a78bfa;font-size:20px;">Every Floor</div>
+              <div class="stat-change">2 per corridor · Hot water 6–8am & 6–8pm</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#63b3ed">
+              <div class="stat-label">🌐 Wi-Fi</div>
+              <div class="stat-value" style="color:var(--accent);font-size:20px;">Entire Campus</div>
+              <div class="stat-change">100 Mbps per building · 24x7</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#fc8181">
+              <div class="stat-label">🧺 Laundry</div>
+              <div class="stat-value" style="color:var(--accent4);font-size:20px;">Block A & B</div>
+              <div class="stat-change">Coin-operated · 8am–8pm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complaints -->
+        <div class="section" id="s-complaints">
+          <div class="section-title">Raise a Complaint</div>
+          <div class="section-sub">Submit maintenance or facility complaints</div>
+          <div class="table-wrap" style="margin-bottom:24px;">
+            <div class="table-header">
+              <div class="table-title">Your Complaints</div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="complaints-list">
+                <!-- Dynamically populated via renderStudentComplaints() -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <div class="table-header">
+              <div class="table-title">New Complaint</div>
+            </div>
+            <div style="padding:24px;">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Category</label>
+                  <select class="form-select" id="c-cat">
+                    <option>Plumbing</option>
+                    <option>Electrical</option>
+                    <option>Wi-Fi</option>
+                    <option>Cleaning</option>
+                    <option>Security</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Priority</label>
+                  <select class="form-select" id="c-prio">
+                    <option>Normal</option>
+                    <option>High</option>
+                    <option>Urgent</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Description</label>
+                <textarea class="form-input" id="c-desc" style="height:100px;resize:vertical;"
+                  placeholder="Describe the issue..."></textarea>
+              </div>
+              <button class="btn-primary btn-student" style="max-width:200px;" onclick="submitComplaint()">Submit
+                Complaint</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: ADMIN DASHBOARD ===== -->
+  <div class="page" id="page-admin-dash" style="flex-direction:column;">
+    <nav class="topnav">
+      <div class="nav-logo">Hostel Management <span
+          style="color:var(--accent2);font-size:14px;font-family:'Outfit'">Admin</span></div>
+      <div class="nav-user">
+        <span class="nav-badge badge-admin">⚙️ Admin</span>
+        <div class="nav-avatar" style="background:linear-gradient(135deg,var(--accent2),#ed8936)">A</div>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </nav>
+    <div class="main-layout">
+      <div class="sidebar">
+        <div class="sidebar-label">Overview</div>
+        <div class="sidebar-item active" onclick="switchSection('adm','a-dashboard')"><span
+            class="sidebar-icon">📊</span><span>Dashboard</span></div>
+        <div class="sidebar-label">Management</div>
+        <div class="sidebar-item" onclick="switchSection('adm','a-students')"><span
+            class="sidebar-icon">👥</span><span>Students</span></div>
+        <div class="sidebar-item" onclick="switchSection('adm','a-allocation')"><span
+            class="sidebar-icon">🏠</span><span>Allocations</span></div>
+        <div class="sidebar-item" onclick="switchSection('adm','a-rooms')"><span
+            class="sidebar-icon">🏢</span><span>Rooms & Buildings</span></div>
+        <div class="sidebar-item" onclick="switchSection('adm','a-complaints')"><span
+            class="sidebar-icon">📋</span><span>Complaints</span></div>
+        <div class="sidebar-label">Analytics</div>
+        <div class="sidebar-item" onclick="switchSection('adm','a-reports')"><span
+            class="sidebar-icon">📄</span><span>Reports</span></div>
+        <div class="sidebar-item" onclick="switchSection('adm','a-institutes')"><span
+            class="sidebar-icon">🎓</span><span>Institutes</span></div>
+      </div>
+      <div class="main-content">
+
+        <!-- Admin Dashboard -->
+        <div class="section active" id="a-dashboard">
+          <div class="section-title">Admin Dashboard</div>
+          <div class="section-sub">Real-time overview of all hostel buildings</div>
+          <div class="stat-grid">
+            <div class="stat-card" style="--sc-color:#63b3ed">
+              <div class="stat-label">Total Students</div>
+              <div class="stat-value" style="color:var(--accent)" id="dash-total-stu">—</div>
+              <div class="stat-change">Across all buildings</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#68d391">
+              <div class="stat-label">Occupied Rooms</div>
+              <div class="stat-value" style="color:var(--accent3)" id="dash-occ">—</div>
+              <div class="stat-change" id="dash-occ-pct">— % occupancy</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#f6ad55">
+              <div class="stat-label">Vacant Rooms</div>
+              <div class="stat-value" style="color:var(--accent2)" id="dash-vacant">—</div>
+              <div class="stat-change">Available for allocation</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#fc8181">
+              <div class="stat-label">Maintenance</div>
+              <div class="stat-value" style="color:var(--accent4)" id="dash-maint">—</div>
+              <div class="stat-change">Under maintenance</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#a78bfa">
+              <div class="stat-label">Buildings</div>
+              <div class="stat-value" style="color:#a78bfa" id="dash-buildings">4</div>
+              <div class="stat-change">Active hostel blocks</div>
+            </div>
+            <div class="stat-card" style="--sc-color:#63b3ed">
+              <div class="stat-label">Total Rooms</div>
+              <div class="stat-value" style="color:var(--accent)" id="dash-total-rooms">—</div>
+              <div class="stat-change">All floors & buildings</div>
+            </div>
+          </div>
+          <div class="building-grid" id="admin-building-cards"></div>
+          <div class="chart-grid">
+            <div class="chart-card">
+              <div class="chart-title">📊 Occupancy by Building</div>
+              <div class="mini-chart" id="admin-bar-chart"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">🎓 Students by Institute</div>
+              <div id="inst-breakdown" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-top:24px;">
+            <div class="table-header">
+              <div class="table-title">Recent Complaints</div>
+              <button class="btn-sm" onclick="switchSection('adm','a-complaints')"
+                style="background:var(--bg-glass);color:white;border:1px solid rgba(255,255,255,0.1)">View All
+                📋</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Student</th>
+                  <th>Room</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-complaints"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Complaints Management -->
+        <div class="section" id="a-complaints">
+          <div class="section-title">Complaints Management</div>
+          <div class="section-sub">Track and resolve student maintenance complaints</div>
+          <div class="table-wrap">
+            <div class="table-header">
+              <div class="table-title">System Complaints <span class="tag tag-blue" id="complaint-count-badge">0</span>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Student</th>
+                  <th>Room</th>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-complaints-list"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Students Management -->
+        <div class="section" id="a-students">
+          <div class="section-title">Student Management</div>
+          <div class="section-sub">Add, edit, and manage student records</div>
+          <div class="table-wrap">
+            <div class="table-header">
+              <div class="table-title">All Students <span class="tag tag-blue" id="stu-count-badge">0</span></div>
+              <div class="table-actions">
+                <input class="search-box" type="text" placeholder="🔍 Search students..."
+                  oninput="filterStudents(this.value)">
+                <button class="btn-sm btn-green" onclick="openAddStudentModal()">＋ Add Student</button>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Institute</th>
+                  <th>Course</th>
+                  <th>Year</th>
+                  <th>Room</th>
+                  <th>Building</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="student-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Room Allocation -->
+        <div class="section" id="a-allocation">
+          <div class="section-title">Room Allocation</div>
+          <div class="section-sub">Allocate and reallocate rooms to students</div>
+          <div class="table-wrap" style="margin-bottom:24px;">
+            <div class="table-header">
+              <div class="table-title">Allocate New Room</div>
+            </div>
+            <div style="padding:28px;">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Student Name</label>
+                  <input type="text" class="form-input" id="alloc-student-manual" placeholder="Enter Student Name (e.g. Aditya Roy)">
+                </div>
+                <div class="form-group"><label class="form-label">Room Number</label>
+                  <input type="text" class="form-input" id="alloc-room-manual" placeholder="Enter Room No. (e.g. 302)">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Allotment Date</label>
+                  <input class="form-input" type="date" id="alloc-date" value="2024-01-01">
+                </div>
+                <div class="form-group"><label class="form-label">Duration</label>
+                  <select class="form-select">
+                    <option>1 Year</option>
+                    <option>2 Years</option>
+                    <option>3 Years</option>
+                    <option>4 Years</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn-primary btn-admin" style="max-width:220px;" onclick="allocateRoom()">Allocate
+                Room</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <div class="table-header">
+              <div class="table-title">Current Allocations</div>
+              <div class="table-actions">
+                <input class="search-box" type="text" placeholder="🔍 Search allocations...">
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Building</th>
+                  <th>Floor</th>
+                  <th>Room</th>
+                  <th>From</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="allocation-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Rooms & Buildings -->
+        <div class="section" id="a-rooms">
+          <div class="section-title">Rooms & Buildings</div>
+          <div class="section-sub">View floor-wise room status and update vacancies</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);">
+              <div
+                style="width:16px;height:16px;border-radius:4px;background:rgba(104,211,145,0.3);border:1px solid var(--accent3)">
+              </div> Occupied
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);">
+              <div
+                style="width:16px;height:16px;border-radius:4px;background:rgba(99,179,237,0.2);border:1px solid var(--accent)">
+              </div> Vacant
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);">
+              <div
+                style="width:16px;height:16px;border-radius:4px;background:rgba(246,173,85,0.2);border:1px solid var(--accent2)">
+              </div> Maintenance
+            </div>
+          </div>
+          <div id="buildings-floor-view"></div>
+        </div>
+
+        <!-- Reports -->
+        <div class="section" id="a-reports">
+          <div class="section-title">Report Generation</div>
+          <div class="section-sub">Generate building-wise, student-wise, and occupancy reports</div>
+          <div class="report-controls">
+            <div class="form-group"><label class="form-label">Report Type</label>
+              <select class="form-select" id="report-type" onchange="updateReportOptions()">
+                <option value="occupancy">Room Occupancy Report</option>
+                <option value="student">Student-wise Report</option>
+                <option value="building">Building-wise Report</option>
+                <option value="institute">Institute-wise Report</option>
+                <option value="vacant">Vacant Rooms Report</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Building Filter</label>
+              <select class="form-select" id="report-building">
+                <option value="all">All Buildings</option>
+                <option>Aryabhatta Block</option>
+                <option>Bhabha Block</option>
+                <option>Chandragupta Block</option>
+                <option>Dhruv Block</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Institute Filter</label>
+              <select class="form-select" id="report-institute">
+                <option value="all">All Institutes</option>
+                <option>IIT Delhi</option>
+                <option>NIT Warangal</option>
+                <option>BITS Pilani</option>
+                <option>VIT Vellore</option>
+                <option>SVNIT Surat</option>
+              </select>
+            </div>
+            <button class="btn-report" onclick="generateReport()">📊 Generate Report</button>
+            <button class="btn-report" style="background:linear-gradient(135deg,var(--accent3),#38a169);"
+              onclick="window.print()">🖨️ Print</button>
+          </div>
+          <div id="report-output"></div>
+        </div>
+
+        <!-- Institute-wise -->
+        <div class="section" id="a-institutes">
+          <div class="section-title">Institute Analytics</div>
+          <div class="section-sub">Number of students from each institute per building</div>
+          <div class="table-wrap">
+            <div class="table-header">
+              <div class="table-title">Institute vs Building Matrix</div>
+            </div>
+            <table id="institute-matrix">
+              <thead>
+                <tr>
+                  <th>Institute</th>
+                  <th>Aryabhatta</th>
+                  <th>Bhabha</th>
+                  <th>Chandragupta</th>
+                  <th>Dhruv</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="inst-matrix-body"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:24px;">
+            <div class="building-grid" id="inst-building-breakdown"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODALS ===== -->
+  <div class="modal-overlay" id="modal-add-student">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modal-add-student')">✕</button>
+      <div class="modal-title" id="modal-add-student-title">Add New Student</div>
+      <div class="modal-sub" id="modal-add-student-sub">Enter student details to register in the system</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="new-fname"
+            placeholder="John"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="new-lname"
+            placeholder="Doe"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Student ID</label><input class="form-input" id="new-sid"
+            placeholder="STU010"></div>
+        <div class="form-group"><label class="form-label">Course</label><input class="form-input" id="new-course"
+            placeholder="B.Tech CSE"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Institute</label>
+          <select class="form-select" id="new-inst">
+            <option>IIT Delhi</option>
+            <option>NIT Warangal</option>
+            <option>BITS Pilani</option>
+            <option>VIT Vellore</option>
+            <option>SVNIT Surat</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Year</label>
+          <select class="form-select" id="new-year">
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="new-phone"
+            placeholder="+91 9876543210"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="new-email"
+            type="email" placeholder="john@example.com"></div>
+      </div>
+      <button class="btn-primary btn-admin" id="save-student-btn" onclick="addStudent()">Add Student</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-room-detail">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('modal-room-detail')">✕</button>
+      <div class="modal-title" id="modal-room-title">Room Details</div>
+      <div class="modal-sub" id="modal-room-sub">Building · Floor</div>
+      <div id="modal-room-content" style="margin-bottom:24px;"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn-sm btn-green" onclick="markRoomVacant()">Mark Vacant</button>
+        <button class="btn-sm btn-orange" onclick="markRoomMaintenance()">Mark Maintenance</button>
+        <button class="btn-sm btn-edit" onclick="closeModal('modal-room-detail')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+  <script>
+    // Initialize Firebase (Users should replace these config values with their real Firebase project keys)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDziGNvYpcyB_DQK3V1nA6FDtdbQf893Ys",
+      authDomain: "hostel-management-84ff9.firebaseapp.com",
+      projectId: "hostel-management-84ff9",
+      storageBucket: "hostel-management-84ff9.firebasestorage.app",
+      messagingSenderId: "379622876101",
+      appId: "1:379622876101:web:2837a402944b8e454261ac",
+      measurementId: "G-XE3NDZENDT"
+    };
+    // Check if config has been set by the user, if not just stub it so we can test the UI visually
+    let app;
+    if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+      app = firebase.initializeApp(firebaseConfig);
+    }
+
+    // ============================================================
+    //  DATA MODEL
+    // ============================================================
+    const BUILDINGS = [
+      { id: 'A', name: 'Aryabhatta Block', icon: '🏛️', floors: 5, roomsPerFloor: 20 },
+      { id: 'B', name: 'Bhabha Block', icon: '🏗️', floors: 4, roomsPerFloor: 18 },
+      { id: 'C', name: 'Chandragupta Block', icon: '🏰', floors: 6, roomsPerFloor: 16 },
+      { id: 'D', name: 'Dhruv Block', icon: '🌟', floors: 3, roomsPerFloor: 24 },
+    ];
+
+    const INSTITUTES = ['IIT Delhi', 'NIT Warangal', 'BITS Pilani', 'VIT Vellore', 'SVNIT Surat'];
+
+    const ROOM_TYPES = ['Single', 'Double Sharing', 'Triple Sharing', 'Double Sharing'];
+
+    let defaultStudents = [
+      { id: 'STU001', name: 'Arjun Sharma', institute: 'IIT Delhi', course: 'B.Tech CSE', year: '2nd Year', phone: '9876543210', email: 'arjun@iitd.ac.in', building: 'A', floor: 3, room: '302', roomType: 'Double Sharing' },
+      { id: 'STU002', name: 'Priya Singh', institute: 'NIT Warangal', course: 'B.Tech ECE', year: '3rd Year', phone: '9876543211', email: 'priya@nitw.ac.in', building: 'B', floor: 2, room: '204', roomType: 'Triple Sharing' },
+      { id: 'STU003', name: 'Rahul Kumar', institute: 'BITS Pilani', course: 'M.Tech', year: '1st Year', phone: '9876543212', email: 'rahul@bits.ac.in', building: 'A', floor: 1, room: '105', roomType: 'Single' },
+      { id: 'STU004', name: 'Ananya Das', institute: 'VIT Vellore', course: 'B.Tech IT', year: '4th Year', phone: '9876543213', email: 'ananya@vit.ac.in', building: 'C', floor: 4, room: '412', roomType: 'Double Sharing' },
+      { id: 'STU005', name: 'Vikram Patel', institute: 'IIT Delhi', course: 'PhD CS', year: '2nd Year', phone: '9876543214', email: 'vikram@iitd.ac.in', building: 'A', floor: 5, room: '503', roomType: 'Single' },
+      { id: 'STU006', name: 'Sneha Reddy', institute: 'SVNIT Surat', course: 'B.Tech Civil', year: '1st Year', phone: '9876543215', email: 'sneha@svnit.ac.in', building: 'D', floor: 1, room: '108', roomType: 'Triple Sharing' },
+      { id: 'STU007', name: 'Karan Malhotra', institute: 'NIT Warangal', course: 'B.Tech Mech', year: '3rd Year', phone: '9876543216', email: 'karan@nitw.ac.in', building: 'B', floor: 3, room: '316', roomType: 'Double Sharing' },
+      { id: 'STU008', name: 'Nisha Joshi', institute: 'BITS Pilani', course: 'B.E. EEE', year: '2nd Year', phone: '9876543217', email: 'nisha@bits.ac.in', building: 'C', floor: 2, room: '210', roomType: 'Double Sharing' },
+      { id: 'STU009', name: 'Aditya Roy', institute: 'IIT Delhi', course: 'B.Tech ME', year: '4th Year', phone: '9876543218', email: 'aditya@iitd.ac.in', building: 'A', floor: 2, room: '217', roomType: 'Single' },
+    ];
+
+    let students = JSON.parse(localStorage.getItem('hostel_students')) || defaultStudents;
+
+    let rooms = JSON.parse(localStorage.getItem('hostel_rooms')) || {}; // key: "A-3-302" => {status:'occupied', student:'STU001', type:'Double Sharing'}
+
+    let complaints = JSON.parse(localStorage.getItem('hostel_complaints')) || [];
+
+    function saveData() {
+      localStorage.setItem('hostel_students', JSON.stringify(students));
+      localStorage.setItem('hostel_rooms', JSON.stringify(rooms));
+      localStorage.setItem('hostel_complaints', JSON.stringify(complaints));
+    }
+
+    // Generate rooms
+    function initRooms() {
+      if (Object.keys(rooms).length > 0) return; // already generated
+      BUILDINGS.forEach(b => {
+        for (let f = 1; f <= b.floors; f++) {
+          for (let r = 1; r <= b.roomsPerFloor; r++) {
+            const rNum = `${f}${String(r).padStart(2, '0')}`;
+            const key = `${b.id}-${f}-${rNum}`;
+            const rndType = ROOM_TYPES[Math.floor(Math.random() * ROOM_TYPES.length)];
+            rooms[key] = { status: Math.random() < 0.55 ? 'occupied' : (Math.random() < 0.1 ? 'maintenance' : 'vacant'), type: rndType, student: null };
+          }
+        }
+      });
+      // Sync students
+      students.forEach(s => {
+        const key = `${s.building}-${s.floor}-${s.room}`;
+        if (rooms[key]) { rooms[key].status = 'occupied'; rooms[key].student = s.id; rooms[key].type = s.roomType; }
+      });
+      saveData();
+    }
+
+    // ============================================================
+    //  NAVIGATION
+    // ============================================================
+    let currentRole = null;
+    let currentUser = null;
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function switchSection(role, id) {
+      const prefix = role === 'stu' ? '#page-student-dash' : '#page-admin-dash';
+      document.querySelectorAll(prefix + ' .section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll(prefix + ' .sidebar-item').forEach(i => {
+        i.classList.remove('active');
+        if (i.getAttribute('onclick') && i.getAttribute('onclick').includes(id)) i.classList.add('active');
+      });
+      if (id === 'a-dashboard') renderAdminDash();
+      if (id === 'a-students') renderStudentTable();
+      if (id === 'a-allocation') { renderAllocationTable(); populateAllocStudents(); }
+      if (id === 'a-rooms') renderBuildingsFloorView();
+      if (id === 'a-institutes') renderInstMatrix();
+      if (id === 's-hostel') renderStudentBuildingCards();
+      if (id === 's-complaints') renderStudentComplaints();
+      if (id === 'a-complaints') renderAdminComplaints();
+    }
+
+    function logout() {
+      if (app && currentRole === 'student') {
+        firebase.auth().signOut().catch(console.error);
+      }
+      currentRole = null; currentUser = null;
+      showPage('page-landing');
+      showToast('Signed out successfully', 'warning');
+    }
+
+    // ============================================================
+    //  AUTH
+    // ============================================================
+    function handleSuccessfulLogin(stu, displayName, photoUrl) {
+      currentRole = 'student';
+      currentUser = stu;
+      showPage('page-student-dash');
+      document.getElementById('stu-welcome').textContent = `Welcome back, ${displayName.split(' ')[0]}! 👋`;
+      document.getElementById('stu-id-show').textContent = `${stu.id} · ${stu.institute}`;
+
+      if (photoUrl) {
+        document.getElementById('s-avatar').innerHTML = `<img src="${photoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+        document.getElementById('s-avatar').style.background = 'transparent';
+      } else {
+        document.getElementById('s-avatar').textContent = displayName[0];
+      }
+
+      const bldg = BUILDINGS.find(b => b.id === stu.building);
+      document.getElementById('stu-building').textContent = bldg ? bldg.name : '—';
+      document.getElementById('stu-floor').textContent = stu.floor ? `${stu.floor}${['st', 'nd', 'rd', 'th'][Math.min(stu.floor - 1, 3)]} Floor` : '—';
+      document.getElementById('stu-room').textContent = stu.room || '—';
+      document.getElementById('stu-type').textContent = stu.roomType || '—';
+
+      renderStudentOccChart();
+      showToast(`Welcome, ${displayName}!`, 'success');
+    }
+
+    function studentLogin() {
+      // Legacy stub fallback for demo without firebase
+      showToast('Google Sign In bypass (Demo mode)', 'success');
+      handleSuccessfulLogin(students[0], "Demo Student");
+    }
+
+    function signInWithGoogle() {
+      if (!app) {
+        showToast('Mocking Google Sign In (Add Firebase Config to enable real auth)', 'warning');
+        setTimeout(() => {
+          const matchingDbStudent = students.find(s => s.id === 'STU001');
+          handleSuccessfulLogin(matchingDbStudent, "Mock Student (Google)", "https://api.dicebear.com/7.x/avataaars/svg?seed=STU");
+        }, 1000);
+        return;
+      }
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      firebase.auth().signInWithPopup(provider)
+        .then((result) => {
+          const user = result.user;
+          const requiredDomain = "@srecnandyal.edu.in"; // Change this to the specific college email domain!
+
+          if (!user.email.endsWith(requiredDomain)) {
+            firebase.auth().signOut();
+            showToast(`Access Denied! You must use your ${requiredDomain} email address.`, 'error');
+            return;
+          }
+
+          let stu = students.find(s => s.email && s.email.toLowerCase() === user.email.toLowerCase());
+          if (!stu) {
+            stu = {
+              id: user.uid.substring(0, 6).toUpperCase(),
+              name: user.displayName,
+              institute: "College Name",
+              course: "—",
+              year: "—",
+              building: "A", floor: 1, room: "—", roomType: "—"
+            };
+            students.push(stu);
+            saveData();
+          }
+          handleSuccessfulLogin(stu, user.displayName, user.photoURL);
+        })
+        .catch((error) => {
+          console.error(error);
+          showToast(error.message, 'error');
+        });
+    }
+
+    function adminSignInWithGoogle() {
+      if (!app) {
+        showToast('Mocking Google Sign In (Add Firebase Config to enable real auth)', 'warning');
+        setTimeout(() => {
+          currentRole = 'admin';
+          showPage('page-admin-dash');
+          initRooms();
+          renderAdminDash();
+          showToast('Welcome, Administrator (Mock)!', 'success');
+        }, 1000);
+        return;
+      }
+
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      firebase.auth().signInWithPopup(provider)
+        .then((result) => {
+          const user = result.user;
+          const requiredDomain = "@srecnandyal.edu.in";
+          
+          if (!user.email.endsWith(requiredDomain)) {
+             firebase.auth().signOut();
+             showToast(`Access Denied! You must use your ${requiredDomain} email address.`, 'error');
+             return;
+          }
+
+          currentRole = 'admin';
+          showPage('page-admin-dash');
+          initRooms(); 
+          renderAdminDash();
+          showToast(`Welcome, ${user.displayName}!`, 'success');
+        })
+        .catch((error) => {
+          console.error(error);
+          showToast(error.message, 'error');
+        });
+    }
+
+    function adminLogin() {
+      // Legacy fallback
+      showToast('Admin password login is disabled. Please use Google Sign In.', 'warning');
+      const user = document.getElementById('a-user')?.value?.trim() || 'admin';
+      const pass = document.getElementById('a-pass')?.value?.trim() || 'admin123';
+      if (user === 'admin' && pass === 'admin123') {
+        currentRole = 'admin';
+        showPage('page-admin-dash');
+        initRooms(); // init rooms if not already
+        renderAdminDash();
+        showToast('Welcome, Administrator!', 'success');
+      } else {
+        showToast('Invalid admin credentials. Try admin / admin123', 'error');
+      }
+    }
+
+    // ============================================================
+    //  STATS COMPUTATION
+    // ============================================================
+    function getStats() {
+      let occupied = 0, vacant = 0, maintenance = 0, total = 0;
+      Object.values(rooms).forEach(r => {
+        total++;
+        if (r.status === 'occupied') occupied++;
+        else if (r.status === 'maintenance') maintenance++;
+        else vacant++;
+      });
+      return { occupied, vacant, maintenance, total };
+    }
+
+    function getBuildingStats(bid) {
+      let occupied = 0, vacant = 0, maintenance = 0, total = 0;
+      Object.entries(rooms).forEach(([k, r]) => {
+        if (k.startsWith(bid + '-')) { total++; if (r.status === 'occupied') occupied++; else if (r.status === 'maintenance') maintenance++; else vacant++; }
+      });
+      return { occupied, vacant, maintenance, total };
+    }
+
+    function getInstituteStats() {
+      const map = {};
+      INSTITUTES.forEach(i => map[i] = {});
+      BUILDINGS.forEach(b => INSTITUTES.forEach(i => map[i][b.id] = 0));
+      students.forEach(s => { if (map[s.institute]) map[s.institute][s.building] = (map[s.institute][s.building] || 0) + 1; });
+      return map;
+    }
+
+    // ============================================================
+    //  RENDER ADMIN DASHBOARD
+    // ============================================================
+    function renderAdminDash() {
+      initRoomsIfNeeded();
+      const s = getStats();
+      document.getElementById('dash-total-stu').textContent = students.length;
+      document.getElementById('dash-occ').textContent = s.occupied;
+      document.getElementById('dash-occ-pct').textContent = `${Math.round(s.occupied / s.total * 100)}% occupancy`;
+      document.getElementById('dash-vacant').textContent = s.vacant;
+      document.getElementById('dash-maint').textContent = s.maintenance;
+      document.getElementById('dash-total-rooms').textContent = s.total;
+
+      // Building cards
+      const bc = document.getElementById('admin-building-cards');
+      bc.innerHTML = BUILDINGS.map(b => {
+        const bs = getBuildingStats(b.id);
+        const pct = Math.round(bs.occupied / bs.total * 100);
+        return `<div class="building-card" onclick="switchSection('adm','a-rooms')">
+      <div class="bcard-header"><div class="bcard-name">${b.name}</div><div class="bcard-icon">${b.icon}</div></div>
+      <div class="bcard-stats">
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent3)">${bs.occupied}</div><div class="bstat-label">Occupied</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent)">${bs.vacant}</div><div class="bstat-label">Vacant</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent2)">${bs.maintenance}</div><div class="bstat-label">Maint.</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:8px;">${pct}% occupied · ${b.floors} floors · ${b.roomsPerFloor} rooms/floor</div>
+    </div>`;
+      }).join('');
+
+      // Bar chart
+      renderBarChart('admin-bar-chart');
+
+      // Institute breakdown
+      const instStats = getInstituteStats();
+      const instDiv = document.getElementById('inst-breakdown');
+      instDiv.innerHTML = INSTITUTES.map(i => {
+        const total = Object.values(instStats[i]).reduce((a, b) => a + b, 0);
+        const pct = Math.round(total / students.length * 100);
+        return `<div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+      <span style="min-width:120px;color:var(--text2)">${i}</span>
+      <div style="flex:1;background:rgba(255,255,255,0.06);border-radius:50px;height:8px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:50px;"></div>
+      </div>
+      <span style="min-width:36px;text-align:right;color:var(--accent3);font-weight:700">${total}</span>
+    </div>`;
+      }).join('');
+    }
+
+    function renderBarChart(containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = BUILDINGS.map(b => {
+        const bs = getBuildingStats(b.id);
+        const pct = Math.round(bs.occupied / bs.total * 100);
+        return `<div class="bar-wrap">
+      <div class="bar" style="height:${pct}px;max-height:90px;"></div>
+      <div class="bar-label">${b.id}</div>
+    </div>`;
+      }).join('');
+    }
+
+    // ============================================================
+    //  STUDENT TABLE
+    // ============================================================
+    function renderStudentTable(filter = '') {
+      const tbody = document.getElementById('student-table-body');
+      const filtered = students.filter(s =>
+        s.name.toLowerCase().includes(filter.toLowerCase()) ||
+        s.id.toLowerCase().includes(filter.toLowerCase()) ||
+        s.institute.toLowerCase().includes(filter.toLowerCase())
+      );
+      document.getElementById('stu-count-badge').textContent = filtered.length;
+      tbody.innerHTML = filtered.map(s => {
+        const b = BUILDINGS.find(b => b.id === s.building);
+        return `<tr>
+      <td><span class="tag tag-blue">${s.id}</span></td>
+      <td><strong style="color:var(--text)">${s.name}</strong></td>
+      <td>${s.institute}</td>
+      <td>${s.course}</td>
+      <td><span class="tag tag-orange">${s.year}</span></td>
+      <td>${s.room}</td>
+      <td>${b ? b.name : '—'}</td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn-sm btn-edit" onclick="editStudent('${s.id}')">Edit</button>
+        <button class="btn-sm btn-delete" onclick="deleteStudent('${s.id}')">Remove</button>
+      </td>
+    </tr>`;
+      }).join('') || `<tr><td colspan="8"><div class="empty-state"><span class="empty-icon">👥</span><p>No students found</p></div></td></tr>`;
+    }
+
+    function filterStudents(v) { renderStudentTable(v); }
+
+    function openAddStudentModal() {
+      document.getElementById('modal-add-student-title').textContent = "Add New Student";
+      document.getElementById('modal-add-student-sub').textContent = "Enter student details to register in the system";
+      document.getElementById('save-student-btn').textContent = "Add Student";
+      document.getElementById('save-student-btn').onclick = addStudent;
+
+      document.getElementById('new-fname').value = '';
+      document.getElementById('new-lname').value = '';
+      document.getElementById('new-sid').value = '';
+      document.getElementById('new-sid').disabled = false;
+      document.getElementById('new-course').value = '';
+      document.getElementById('new-phone').value = '';
+      document.getElementById('new-email').value = '';
+
+      openModal('modal-add-student');
+    }
+
+    function addStudent() {
+      const fname = document.getElementById('new-fname').value.trim();
+      const lname = document.getElementById('new-lname').value.trim();
+      const sid = document.getElementById('new-sid').value.trim();
+      const course = document.getElementById('new-course').value.trim();
+      const inst = document.getElementById('new-inst').value;
+      const year = document.getElementById('new-year').value;
+      const phone = document.getElementById('new-phone').value.trim();
+      const email = document.getElementById('new-email').value.trim();
+
+      if (!fname || !sid) { showToast('Name and Student ID are required', 'error'); return; }
+      if (students.find(s => s.id === sid)) { showToast('Student ID already exists', 'error'); return; }
+
+      students.push({
+        id: sid, name: `${fname} ${lname}`, institute: inst, course, year,
+        phone: phone || '—', email: email || '—', building: 'A', floor: 1, room: '—', roomType: '—'
+      });
+
+      saveData();
+      closeModal('modal-add-student');
+      renderStudentTable();
+      populateAllocStudents();
+      showToast(`Student ${fname} added successfully!`, 'success');
+      updateAdminStats();
+    }
+
+    function editStudent(id) {
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+
+      document.getElementById('modal-add-student-title').textContent = "Edit Student";
+      document.getElementById('modal-add-student-sub').textContent = "Update details for " + s.name;
+      document.getElementById('save-student-btn').textContent = "Save Changes";
+      document.getElementById('save-student-btn').onclick = () => saveEditedStudent(id);
+
+      const names = s.name.split(' ');
+      document.getElementById('new-fname').value = names[0] || '';
+      document.getElementById('new-lname').value = names.slice(1).join(' ') || '';
+      document.getElementById('new-sid').value = s.id;
+      document.getElementById('new-sid').disabled = true; // prevent ID change
+      document.getElementById('new-course').value = s.course;
+      document.getElementById('new-inst').value = s.institute;
+      document.getElementById('new-year').value = s.year;
+      document.getElementById('new-phone').value = s.phone !== '—' ? s.phone : '';
+      document.getElementById('new-email').value = s.email !== '—' ? s.email : '';
+
+      openModal('modal-add-student');
+    }
+
+    function saveEditedStudent(id) {
+      const idx = students.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const fname = document.getElementById('new-fname').value.trim();
+      const lname = document.getElementById('new-lname').value.trim();
+      const course = document.getElementById('new-course').value.trim();
+      const inst = document.getElementById('new-inst').value;
+      const year = document.getElementById('new-year').value;
+      const phone = document.getElementById('new-phone').value.trim();
+      const email = document.getElementById('new-email').value.trim();
+
+      if (!fname) { showToast('First name is required', 'error'); return; }
+
+      students[idx].name = `${fname} ${lname}`;
+      students[idx].course = course;
+      students[idx].institute = inst;
+      students[idx].year = year;
+      students[idx].phone = phone || '—';
+      students[idx].email = email || '—';
+
+      saveData();
+      closeModal('modal-add-student');
+      renderStudentTable();
+      showToast(`Student ${fname} updated successfully!`, 'success');
+    }
+
+    function deleteStudent(id) {
+      if (!confirm('Remove this student from the system?')) return;
+      const idx = students.findIndex(s => s.id === id);
+      if (idx !== -1) {
+        const s = students[idx];
+        if (s.room !== '—') {
+          const key = `${s.building}-${s.floor}-${s.room}`;
+          if (rooms[key]) { rooms[key].status = 'vacant'; rooms[key].student = null; }
+        }
+        const name = s.name;
+        students.splice(idx, 1);
+        saveData();
+        renderStudentTable();
+        showToast(`${name} removed`, 'success');
+        updateAdminStats();
+      }
+    }
+
+    function updateAdminStats() {
+      document.getElementById('dash-total-stu').textContent = students.length;
+    }
+
+    // ============================================================
+    //  ALLOCATION
+    // ============================================================
+    function populateAllocStudents() {
+      // Disabled since we use manual input now
+    }
+
+    function updateAllocFloors() {
+      // Disabled
+    }
+
+    function updateAllocRooms() {
+      // Disabled
+    }
+    function allocateRoom() {
+      const stuNameInput = document.getElementById('alloc-student-manual').value.trim();
+      const roomNum = document.getElementById('alloc-room-manual').value.trim();
+      const date = document.getElementById('alloc-date').value;
+      
+      if (!stuNameInput || !roomNum) { 
+        showToast('Please enter a Student Name and a Room Number', 'error'); 
+        return; 
+      }
+      
+      let stu = students.find(s => s.name.toLowerCase() === stuNameInput.toLowerCase());
+      if (!stu) {
+        const newStuId = 'STU' + String(Math.floor(100 + Math.random() * 900));
+        stu = {
+          id: newStuId,
+          name: stuNameInput,
+          institute: "—",
+          course: "—",
+          year: "—",
+          building: "—", 
+          floor: 1, 
+          room: "—", 
+          roomType: "—"
+        };
+        students.push(stu);
+      }
+      
+      // Find a vacant room across all buildings that matches this room number
+      let foundRoomKey = null;
+      for (const [key, r] of Object.entries(rooms)) {
+        const _parts = key.split('-');
+        if (_parts[2] === roomNum && r.status === 'vacant') {
+           foundRoomKey = key;
+           break;
+        }
+      }
+      
+      if (!foundRoomKey) {
+        showToast(`Room ${roomNum} is not available or doesn't exist in any block.`, 'error');
+        return;
+      }
+
+      // Allocate the room
+      rooms[foundRoomKey].status = 'occupied';
+      rooms[foundRoomKey].student = stu.id;
+      const parts = foundRoomKey.split('-');
+      stu.building = parts[0]; 
+      stu.floor = parseInt(parts[1]); 
+      stu.room = parts[2]; 
+      stu.roomType = rooms[foundRoomKey].type;
+      stu.allocationStatus = 'active'; // Reset if previously completed
+      
+      saveData();
+      renderAllocationTable();
+      
+      // Build block name
+      const bObj = BUILDINGS.find(b => b.id === stu.building);
+      const bName = bObj ? bObj.name : stu.building;
+      
+      showToast(`Room ${parts[2]} allocated to ${stu.name} in ${bName}!`, 'success');
+      
+      // Clear inputs
+      document.getElementById('alloc-student-manual').value = '';
+      document.getElementById('alloc-room-manual').value = '';
+    }
+
+    function renderAllocationTable() {
+      const tbody = document.getElementById('allocation-table');
+      
+      // Filter students who either have an active room, or have a completed allocation
+      const allocations = students.filter(s => s.room !== '—' || s.allocationStatus === 'completed');
+      
+      tbody.innerHTML = allocations.map(s => {
+        const isCompleted = s.allocationStatus === 'completed';
+        
+        // Show historical details if completed
+        const displayBuilding = isCompleted ? s.oldBuilding : s.building;
+        const displayFloor = isCompleted ? s.oldFloor : s.floor;
+        const displayRoom = isCompleted ? s.oldRoom : s.room;
+        
+        const b = BUILDINGS.find(x => x.id === displayBuilding);
+        const buildingName = b ? b.name : (displayBuilding || '—');
+        
+        const statusBadge = isCompleted 
+           ? `<span class="status-badge" style="background:rgba(100,116,139,0.15);color:#94a3b8">Completed</span>`
+           : `<span class="status-badge s-occupied">Active</span>`;
+           
+        const actionBtn = isCompleted
+           ? ``
+           : `<button class="btn-sm btn-orange" onclick="reallocate('${s.id}')">Complete</button>`;
+           
+        return `<tr>
+      <td><strong style="color:var(--text)">${s.name}</strong> <span style="font-size:11px;color:var(--text3)">${s.id}</span></td>
+      <td>${buildingName}</td>
+      <td>${displayFloor !== '—' ? 'Floor ' + displayFloor : '—'}</td>
+      <td><span class="tag tag-blue">${displayRoom}</span></td>
+      <td>Jan 2024</td>
+      <td>${statusBadge}</td>
+      <td>${actionBtn}</td>
+    </tr>`;
+      }).join('');
+    }
+
+    function reallocate(stuId) {
+      const stu = students.find(s => s.id === stuId);
+      if (stu) {
+        // Free the room first
+        const key = `${stu.building}-${stu.floor}-${stu.room}`;
+        if (rooms[key]) { 
+           rooms[key].status = 'vacant'; 
+           rooms[key].student = null; 
+        }
+        
+        // Save historical details
+        stu.oldBuilding = stu.building;
+        stu.oldFloor = stu.floor;
+        stu.oldRoom = stu.room;
+        
+        // Mark as completed
+        stu.allocationStatus = 'completed';
+        stu.building = '—'; 
+        stu.floor = '—'; 
+        stu.room = '—'; 
+        
+        saveData();
+        
+        // Keep their name in the manual text input so we can quickly assign them a new room
+        const manualInput = document.getElementById('alloc-student-manual');
+        if (manualInput) manualInput.value = stu.name;
+        
+        // Notification made invisible as requested
+        renderAllocationTable();
+      }
+    }
+
+    // ============================================================
+    //  BUILDINGS FLOOR VIEW
+    // ============================================================
+    function renderBuildingsFloorView() {
+      initRoomsIfNeeded();
+      const container = document.getElementById('buildings-floor-view');
+      container.innerHTML = BUILDINGS.map(b => {
+        const bs = getBuildingStats(b.id);
+        return `<div class="table-wrap" style="margin-bottom:28px;">
+      <div class="table-header">
+        <div class="table-title">${b.icon} ${b.name} <span class="tag tag-blue">${bs.occupied}/${bs.total} occupied</span></div>
+        <div class="table-actions">
+          <button class="btn-sm btn-green" onclick="addVacancy('${b.id}')">Add Vacancy</button>
+        </div>
+      </div>
+      <div class="floor-view" style="padding:20px 24px;">
+        ${Array.from({ length: b.floors }, (_, i) => {
+          const floor = b.floors - i;
+          const floorRooms = Object.entries(rooms).filter(([k]) => k.startsWith(`${b.id}-${floor}-`));
+          return `<div class="floor-row">
+            <div class="floor-label">Floor ${floor}</div>
+            <div class="rooms-grid">
+              ${floorRooms.map(([k, r]) => {
+            const rNum = k.split('-')[2];
+            return `<div class="room-cell ${r.status}" title="${rNum} · ${r.type} · ${r.status}" onclick="openRoomDetail('${k}')">
+                  <span class="room-num">${rNum}</span>
+                  <span class="room-type">${r.type[0]}${r.type.split(' ')[1] ? r.type.split(' ')[1][0] : ''}</span>
+                </div>`;
+          }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    function addVacancy(bid) {
+      const b = BUILDINGS.find(x => x.id === bid);
+      let added = 0;
+      Object.entries(rooms).forEach(([k, r]) => {
+        if (k.startsWith(bid + '-') && r.status === 'maintenance') { r.status = 'vacant'; added++; }
+      });
+      if (added > 0) saveData();
+      showToast(added > 0 ? `${added} maintenance rooms in ${b.name} marked as vacant` : `No maintenance rooms in ${b.name}`, 'success');
+      renderBuildingsFloorView();
+    }
+
+    let selectedRoom = null;
+    function openRoomDetail(key) {
+      selectedRoom = key;
+      const r = rooms[key];
+      const parts = key.split('-');
+      const b = BUILDINGS.find(x => x.id === parts[0]);
+      const stu = r.student ? students.find(s => s.id === r.student) : null;
+      document.getElementById('modal-room-title').textContent = `Room ${parts[2]}`;
+      document.getElementById('modal-room-sub').textContent = `${b.name} · Floor ${parts[1]}`;
+      document.getElementById('modal-room-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+      <div class="room-info-item"><div class="room-info-label">Status</div><div><span class="status-badge ${r.status === 'occupied' ? 's-occupied' : r.status === 'vacant' ? 's-vacant' : 's-maintenance'}">${r.status}</span></div></div>
+      <div class="room-info-item"><div class="room-info-label">Type</div><div class="room-info-value" style="font-size:15px">${r.type}</div></div>
+    </div>
+    ${stu ? `<div class="alert-info">👤 <div><strong>${stu.name}</strong> (${stu.id})<br><span style="font-size:12px">${stu.institute} · ${stu.course} · ${stu.year}</span></div></div>` : '<div class="alert-info">🪑 Room is currently unoccupied</div>'}
+  `;
+      openModal('modal-room-detail');
+    }
+
+    function markRoomVacant() {
+      if (selectedRoom && rooms[selectedRoom]) {
+        const stuId = rooms[selectedRoom].student;
+        if (stuId) {
+          const s = students.find(x => x.id === stuId);
+          if (s) { s.room = '—'; }
+        }
+        rooms[selectedRoom].status = 'vacant'; rooms[selectedRoom].student = null;
+        saveData();
+        showToast('Room marked as vacant', 'success');
+        closeModal('modal-room-detail');
+        renderBuildingsFloorView();
+      }
+    }
+    function markRoomMaintenance() {
+      if (selectedRoom && rooms[selectedRoom]) {
+        const stuId = rooms[selectedRoom].student;
+        if (stuId) {
+          const s = students.find(x => x.id === stuId);
+          if (s) { s.room = '—'; }
+        }
+        rooms[selectedRoom].status = 'maintenance'; rooms[selectedRoom].student = null;
+        saveData();
+        showToast('Room marked for maintenance', 'warning');
+        closeModal('modal-room-detail');
+        renderBuildingsFloorView();
+      }
+    }
+
+    // ============================================================
+    //  REPORTS
+    // ============================================================
+    function generateReport() {
+      const type = document.getElementById('report-type').value;
+      const bFilter = document.getElementById('report-building').value;
+      const iFilter = document.getElementById('report-institute').value;
+      const out = document.getElementById('report-output');
+
+      if (type === 'occupancy') {
+        const s = getStats();
+        out.innerHTML = `
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">📊 Overall Occupancy Report</div><div style="font-size:12px;color:var(--text3)">Generated: ${new Date().toLocaleDateString()}</div></div>
+        <div class="stat-grid" style="padding:24px;grid-template-columns:repeat(4,1fr)">
+          <div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--accent)">${s.total}</div><div style="font-size:12px;color:var(--text3)">Total Rooms</div></div>
+          <div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--accent3)">${s.occupied}</div><div style="font-size:12px;color:var(--text3)">Occupied</div></div>
+          <div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--accent2)">${s.vacant}</div><div style="font-size:12px;color:var(--text3)">Vacant</div></div>
+          <div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--accent4)">${s.maintenance}</div><div style="font-size:12px;color:var(--text3)">Maintenance</div></div>
+        </div>
+        <table><thead><tr><th>Building</th><th>Total Rooms</th><th>Occupied</th><th>Vacant</th><th>Maintenance</th><th>Occupancy %</th></tr></thead>
+        <tbody>${BUILDINGS.filter(b => bFilter === 'all' || b.name === bFilter).map(b => {
+          const bs = getBuildingStats(b.id);
+          return `<tr><td><strong>${b.icon} ${b.name}</strong></td><td>${bs.total}</td><td style="color:var(--accent3)">${bs.occupied}</td><td style="color:var(--accent)">${bs.vacant}</td><td style="color:var(--accent2)">${bs.maintenance}</td><td><span class="tag tag-green">${Math.round(bs.occupied / bs.total * 100)}%</span></td></tr>`;
+        }).join('')}</tbody></table>
+      </div>`;
+      } else if (type === 'student') {
+        const filtered = students.filter(s =>
+          (bFilter === 'all' || BUILDINGS.find(b => b.id === s.building)?.name === bFilter) &&
+          (iFilter === 'all' || s.institute === iFilter)
+        );
+        out.innerHTML = `
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">👥 Student-wise Report <span class="tag tag-blue">${filtered.length} students</span></div></div>
+        <table><thead><tr><th>ID</th><th>Name</th><th>Institute</th><th>Course</th><th>Year</th><th>Building</th><th>Room</th></tr></thead>
+        <tbody>${filtered.map(s => `<tr><td><span class="tag tag-blue">${s.id}</span></td><td>${s.name}</td><td>${s.institute}</td><td>${s.course}</td><td>${s.year}</td><td>${BUILDINGS.find(b => b.id === s.building)?.name || '—'}</td><td>${s.room}</td></tr>`).join('')}</tbody></table>
+      </div>`;
+      } else if (type === 'vacant') {
+        const vacantRooms = Object.entries(rooms).filter(([k, r]) => r.status === 'vacant' && (bFilter === 'all' || BUILDINGS.find(b => b.id === k[0])?.name === bFilter));
+        out.innerHTML = `
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">🚪 Vacant Rooms Report <span class="tag tag-blue">${vacantRooms.length} rooms</span></div></div>
+        <table><thead><tr><th>Building</th><th>Floor</th><th>Room No.</th><th>Type</th><th>Status</th></tr></thead>
+        <tbody>${vacantRooms.slice(0, 50).map(([k, r]) => {
+          const parts = k.split('-');
+          const b = BUILDINGS.find(x => x.id === parts[0]);
+          return `<tr><td>${b?.name || parts[0]}</td><td>Floor ${parts[1]}</td><td><span class="tag tag-blue">${parts[2]}</span></td><td>${r.type}</td><td><span class="status-badge s-vacant">Vacant</span></td></tr>`;
+        }).join('')}${vacantRooms.length > 50 ? `<tr><td colspan="5" style="text-align:center;color:var(--text3)">...and ${vacantRooms.length - 50} more rooms</td></tr>` : ''}</tbody></table>
+      </div>`;
+      } else if (type === 'building') {
+        out.innerHTML = `<div class="building-grid">` + BUILDINGS.filter(b => bFilter === 'all' || b.name === bFilter).map(b => {
+          const bs = getBuildingStats(b.id);
+          const stus = students.filter(s => s.building === b.id);
+          return `<div class="building-card">
+        <div class="bcard-header"><div class="bcard-name">${b.icon} ${b.name}</div></div>
+        <div class="bcard-stats">
+          <div class="bstat"><div class="bstat-num" style="color:var(--accent3)">${bs.occupied}</div><div class="bstat-label">Occupied</div></div>
+          <div class="bstat"><div class="bstat-num" style="color:var(--accent)">${bs.vacant}</div><div class="bstat-label">Vacant</div></div>
+          <div class="bstat"><div class="bstat-num" style="color:#a78bfa">${stus.length}</div><div class="bstat-label">Students</div></div>
+        </div>
+        <div style="margin-top:16px;font-size:13px;color:var(--text3)">${b.floors} floors · ${b.roomsPerFloor} rooms/floor · ${Math.round(bs.occupied / bs.total * 100)}% occupancy</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(bs.occupied / bs.total * 100)}%"></div></div>
+      </div>`;
+        }).join('') + '</div>';
+      } else if (type === 'institute') {
+        const instStats = getInstituteStats();
+        out.innerHTML = `
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">🎓 Institute-wise Report</div></div>
+        <table><thead><tr><th>Institute</th>${BUILDINGS.map(b => `<th>${b.name}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${INSTITUTES.filter(i => iFilter === 'all' || i === iFilter).map(i => {
+          const total = Object.values(instStats[i]).reduce((a, b) => a + b, 0);
+          return `<tr><td><strong>${i}</strong></td>${BUILDINGS.map(b => `<td>${instStats[i][b.id] || 0}</td>`).join('')}<td><strong style="color:var(--accent)">${total}</strong></td></tr>`;
+        }).join('')}</tbody></table>
+      </div>`;
+      }
+      showToast('Report generated successfully!', 'success');
+    }
+
+    // ============================================================
+    //  INSTITUTE MATRIX
+    // ============================================================
+    function renderInstMatrix() {
+      const instStats = getInstituteStats();
+      const tbody = document.getElementById('inst-matrix-body');
+      tbody.innerHTML = INSTITUTES.map(i => {
+        const total = Object.values(instStats[i]).reduce((a, b) => a + b, 0);
+        return `<tr><td><strong>${i}</strong></td>${BUILDINGS.map(b => `<td>${instStats[i][b.id] || 0}</td>`).join('')}<td><strong style="color:var(--accent)">${total}</strong></td></tr>`;
+      }).join('');
+      const bGrid = document.getElementById('inst-building-breakdown');
+      bGrid.innerHTML = BUILDINGS.map(b => {
+        const stuInB = students.filter(s => s.building === b.id);
+        const byInst = INSTITUTES.map(i => ({ inst: i, count: stuInB.filter(s => s.institute === i).length })).filter(x => x.count > 0);
+        return `<div class="building-card">
+      <div class="bcard-header"><div class="bcard-name">${b.icon} ${b.name}</div></div>
+      ${byInst.map(x => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">
+        <span style="color:var(--text2)">${x.inst}</span>
+        <span class="tag tag-green">${x.count} students</span>
+      </div>`).join('')}
+      ${byInst.length === 0 ? '<div style="color:var(--text3);font-size:13px;padding:10px 0">No students assigned</div>' : ''}
+    </div>`;
+      }).join('');
+    }
+
+    // ============================================================
+    //  STUDENT PORTAL HELPERS
+    // ============================================================
+    function renderStudentOccChart() {
+      const container = document.getElementById('occ-chart');
+      container.innerHTML = BUILDINGS.map(b => {
+        const bs = getBuildingStats(b.id);
+        const pct = Math.round(bs.occupied / bs.total * 100);
+        return `<div class="bar-wrap">
+      <div class="bar" style="height:${pct}px;max-height:90px;"></div>
+      <div class="bar-label">${b.id}</div>
+    </div>`;
+      }).join('');
+      const fl = document.getElementById('floor-legend');
+      const stu = students.find(s => s.id === 'STU001');
+      const b = BUILDINGS.find(x => x.id === stu?.building);
+      if (b) {
+        fl.innerHTML = Array.from({ length: b.floors }, (_, i) => {
+          const floor = i + 1;
+          const fRooms = Object.entries(rooms).filter(([k]) => k.startsWith(`${b.id}-${floor}-`));
+          const occ = fRooms.filter(([, r]) => r.status === 'occupied').length;
+          return `<div style="display:flex;align-items:center;gap:10px;font-size:12px;">
+        <span style="min-width:60px;color:var(--text3)">Floor ${floor}</span>
+        <div style="flex:1;background:rgba(255,255,255,0.06);border-radius:50px;height:6px;overflow:hidden;">
+          <div style="width:${Math.round(occ / fRooms.length * 100)}%;height:100%;background:var(--accent);border-radius:50px;"></div>
+        </div>
+        <span style="color:var(--accent2);font-weight:600">${occ}/${fRooms.length}</span>
+      </div>`;
+        }).join('');
+      }
+    }
+
+    function renderStudentBuildingCards() {
+      initRoomsIfNeeded();
+      const bc = document.getElementById('stu-building-cards');
+      bc.innerHTML = BUILDINGS.map(b => {
+        const bs = getBuildingStats(b.id);
+        const pct = Math.round(bs.occupied / bs.total * 100);
+        return `<div class="building-card">
+      <div class="bcard-header"><div class="bcard-name">${b.name}</div><div class="bcard-icon">${b.icon}</div></div>
+      <div class="bcard-stats">
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent3)">${bs.occupied}</div><div class="bstat-label">Occupied</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent)">${bs.vacant}</div><div class="bstat-label">Vacant</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--text3)">${b.floors}</div><div class="bstat-label">Floors</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:8px;">${pct}% occupied</div>
+    </div>`;
+      }).join('');
+    }
+
+    // ============================================================
+    //  MODAL HELPERS
+    // ============================================================
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.modal-overlay').forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+    });
+
+    // ============================================================
+    //  TOAST
+    // ============================================================
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = (type === 'success' ? '✓ ' : type === 'error' ? '✕ ' : '⚠ ') + msg;
+      t.className = 'toast show' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    // ============================================================
+    //  INIT
+    // ============================================================
+    function initRoomsIfNeeded() {
+      if (Object.keys(rooms).length === 0) initRooms();
+    }
+
+    // Set default date
+    document.addEventListener('DOMContentLoaded', () => {
+      const d = document.getElementById('alloc-date');
+      if (d) d.value = new Date().toISOString().split('T')[0];
+      initRooms();
+      initParticles();
+    });
+
+    // ============================================================
+    //  ROOM CELL ANIMATION DELAYS (injected after render)
+    // ============================================================
+    function applyRoomAnimDelays() {
+      document.querySelectorAll('.room-cell').forEach((el, i) => {
+        el.style.animationDelay = `${(i % 20) * 0.025}s`;
+      });
+    }
+
+    // Patch renderBuildingsFloorView to apply delays after render
+    const _origRenderFloor = renderBuildingsFloorView;
+    renderBuildingsFloorView = function () {
+      _origRenderFloor();
+      requestAnimationFrame(applyRoomAnimDelays);
+    };
+
+    // ============================================================
+    //  PARTICLES
+    // ============================================================
+    function initParticles() {
+      const canvas = document.getElementById('particles-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const COLORS = ['rgba(99,179,237,', 'rgba(167,139,250,', 'rgba(246,173,85,', 'rgba(104,211,145,'];
+
+      function spawn() {
+        return {
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.8 + 0.4,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          alpha: Math.random() * 0.5 + 0.1,
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          pulse: Math.random() * Math.PI * 2,
+          pulseSpeed: Math.random() * 0.02 + 0.008,
+        };
+      }
+
+      for (let i = 0; i < 80; i++) particles.push(spawn());
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+          p.pulse += p.pulseSpeed;
+          const a = p.alpha * (0.6 + 0.4 * Math.sin(p.pulse));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color + a + ')';
+          ctx.fill();
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < -5) p.x = W + 5;
+          if (p.x > W + 5) p.x = -5;
+          if (p.y < -5) p.y = H + 5;
+          if (p.y > H + 5) p.y = -5;
+        });
+
+        // Draw faint connecting lines between close particles
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 100) {
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.strokeStyle = `rgba(99,179,237,${0.06 * (1 - dist / 100)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ============================================================
+    //  PAGE TRANSITION EFFECT
+    // ============================================================
+    const _origShowPage = showPage;
+    showPage = function (id) {
+      const current = document.querySelector('.page.active');
+      if (current && current.id !== id) {
+        current.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        current.style.opacity = '0';
+        current.style.transform = 'translateY(-12px)';
+        setTimeout(() => {
+          current.style.transition = '';
+          current.style.opacity = '';
+          current.style.transform = '';
+          _origShowPage(id);
+          const next = document.getElementById(id);
+          if (next) {
+            next.style.opacity = '0';
+            next.style.transform = 'translateY(20px)';
+            next.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+            requestAnimationFrame(() => {
+              next.style.opacity = '';
+              next.style.transform = '';
+              setTimeout(() => { next.style.transition = ''; }, 350);
+            });
+          }
+        }, 220);
+      } else {
+        _origShowPage(id);
+      }
+    };
+
+    // ============================================================
+    //  COUNTER ANIMATION for stat values
+    // ============================================================
+    function animateCounter(el, target) {
+      const start = 0;
+      const duration = 900;
+      const startTime = performance.now();
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(start + (target - start) * eased);
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    // ============================================================
+    // COMPLAINTS LOGIC
+    // ============================================================
+    function submitComplaint() {
+      const cat = document.getElementById('c-cat').value;
+      const prio = document.getElementById('c-prio').value;
+      const desc = document.getElementById('c-desc').value.trim();
+      if (!desc) return showToast('Please describe the issue.', 'error');
+
+      const comp = {
+        id: 'CMP' + Date.now().toString().slice(-5),
+        studentId: currentUser.id,
+        studentName: currentUser.name,
+        room: currentUser.room && currentUser.room !== '—' ? currentUser.building + '-' + currentUser.floor + '-' + currentUser.room : 'Unassigned',
+        category: cat,
+        Priority: prio,
+        description: desc,
+        date: new Date().toISOString().split('T')[0],
+        status: 'Pending'
+      };
+
+      complaints.push(comp);
+      saveData();
+      document.getElementById('c-desc').value = '';
+      showToast('Complaint submitted successfully!', 'success');
+      renderStudentComplaints();
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Pending') return `<span class="status-badge s-vacant" style="background:#fc8181;color:#742a2a">${status}</span>`;
+      if (status === 'In Progress') return `<span class="status-badge s-maintenance">${status}</span>`;
+      return `<span class="status-badge s-occupied">${status}</span>`;
+    }
+
+    function renderStudentComplaints() {
+      const list = document.getElementById('complaints-list');
+      if (!list) return;
+      const myComps = complaints.filter(c => c.studentId === currentUser.id).reverse();
+      if (myComps.length === 0) {
+        list.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text2)">No complaints raised yet.</td></tr>`;
+        return;
+      }
+      list.innerHTML = myComps.map(c => `
+    <tr>
+      <td>${c.date}</td>
+      <td><span class="tag tag-blue">${c.category}</span></td>
+      <td>${c.description}</td>
+      <td>${c.Priority}</td>
+      <td>${getStatusBadge(c.status)}</td>
+    </tr>
+  `).join('');
+    }
+
+    function renderDashComplaints() {
+      const list = document.getElementById('dash-recent-complaints');
+      if (!list) return;
+      const recent = complaints.slice().reverse().slice(0, 5);
+      if (recent.length === 0) {
+        list.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text2)">No recent complaints.</td></tr>`;
+        return;
+      }
+      list.innerHTML = recent.map(c => `
+    <tr>
+      <td>${c.date}</td>
+      <td>${c.studentName}<br><small style="color:var(--text2)">${c.studentId}</small></td>
+      <td>${c.room}</td>
+      <td>${c.category}</td>
+      <td>${getStatusBadge(c.status)}</td>
+    </tr>
+  `).join('');
+    }
+
+    function renderAdminComplaints() {
+      const list = document.getElementById('admin-complaints-list');
+      if (list) {
+        if (complaints.length === 0) {
+          list.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text2)">No complaints in the system.</td></tr>`;
+        } else {
+          list.innerHTML = complaints.slice().reverse().map(c => `
+          <tr>
+            <td>#${c.id}</td>
+            <td>${c.studentName}<br><small style="color:var(--text2)">${c.studentId}</small></td>
+            <td>${c.room}</td>
+            <td>${c.date}</td>
+            <td><span class="tag tag-blue">${c.category}</span></td>
+            <td>${c.description}</td>
+            <td>${c.Priority}</td>
+            <td>
+               <select class="form-select" style="min-width:120px;" onchange="updateComplaintStatus('${c.id}', this.value)">
+                 <option value="Pending" ${c.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                 <option value="In Progress" ${c.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                 <option value="Resolved" ${c.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+               </select>
+            </td>
+            <td><button class="btn-sm btn-edit" onclick="deleteComplaint('${c.id}')">Delete</button></td>
+          </tr>
+        `).join('');
+        }
+      }
+      const badge = document.getElementById('complaint-count-badge');
+      if (badge) badge.textContent = complaints.length;
+    }
+
+    function updateComplaintStatus(cid, status) {
+      const c = complaints.find(x => x.id === cid);
+      if (c) {
+        c.status = status;
+        saveData();
+        showToast('Complaint status updated.', 'success');
+        renderAdminComplaints();
+        renderDashComplaints();
+      }
+    }
+
+    function deleteComplaint(cid) {
+      if (!confirm('Delete this complaint?')) return;
+      complaints = complaints.filter(x => x.id !== cid);
+      saveData();
+      renderAdminComplaints();
+      renderDashComplaints();
+      showToast('Complaint deleted.', 'success');
+    }
+
+    // Patch renderAdminDash to animate counters
+    const _origAdminDash = renderAdminDash;
+    renderAdminDash = function () {
+      _origAdminDash();
+      renderDashComplaints();
+      const targets = {
+        'dash-total-stu': students.length,
+        'dash-occ': getStats().occupied,
+        'dash-vacant': getStats().vacant,
+        'dash-maint': getStats().maintenance,
+        'dash-buildings': 4,
+        'dash-total-rooms': getStats().total,
+      };
+      Object.entries(targets).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) animateCounter(el, val);
+      });
+    };
+  </script>
+</body>
+
+</html>
